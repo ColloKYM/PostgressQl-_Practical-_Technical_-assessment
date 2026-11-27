@@ -162,3 +162,38 @@ WHERE post_id = 7;
 --1
 ALTER TABLE users
 ADD COLUMN bio TEXT;
+--2
+ALTER TABLE users
+ADD COLUMN profile_picture VARCHAR(255);
+-- 3.
+ALTER TABLE users
+ALTER COLUMN username TYPE VARCHAR(100);
+-- 4. 
+CREATE INDEX idx_posts_user_id ON posts(user_id);
+
+--Final
+--1
+SELECT u.username, COUNT(p.post_id) AS total_posts
+FROM users u
+LEFT JOIN posts p ON u.user_id = p.user_id
+GROUP BY u.user_id, u.username
+ORDER BY total_posts DESC;
+-- 2. 
+SELECT p.content, u.username AS author_username, COUNT(l.like_id) AS number_of_likes
+FROM posts p
+INNER JOIN users u ON p.user_id = u.user_id
+LEFT JOIN likes l ON p.post_id = l.post_id
+GROUP BY p.post_id, p.content, u.username
+ORDER BY number_of_likes DESC
+LIMIT 5;
+-- 3.
+SELECT u.user_id, u.username, u.email, u.full_name
+FROM users u
+LEFT JOIN posts p ON u.user_id = p.user_id
+WHERE p.post_id IS NULL;
+-- 4.
+SELECT u.username AS commenter_username, p.content AS post_content, c.comment_text
+FROM comments c
+INNER JOIN posts p ON c.post_id = p.post_id
+INNER JOIN users u ON c.user_id = u.user_id
+ORDER BY p.post_id, c.created_at;
